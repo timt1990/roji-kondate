@@ -1,4 +1,4 @@
-const CACHE = 'roji-kondate-v2';
+const CACHE = 'roji-kondate-v3';
 const ASSETS = ['./','./index.html','./manifest.webmanifest','./apple-touch-icon.png','./icon-192.png','./icon-512.png','./recipes/index.json'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()));
