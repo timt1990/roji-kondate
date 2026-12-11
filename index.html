@@ -19,6 +19,13 @@ dialog{border:0;padding:0;background:var(--paper);color:var(--ink);max-width:non
 @media(max-width:540px){.hero-inner{min-height:205px;grid-template-columns:minmax(0,1fr);padding-block:36px}.plate{position:absolute;right:-17px;bottom:9px;opacity:.46;width:148px;z-index:-1}.hero h1{font-size:clamp(2.3rem,9.4vw,3.45rem)}.main{padding-top:19px}.wrap{width:calc(100% - 32px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
+.row-open.with-photo{display:grid;grid-template-columns:84px minmax(0,1fr);gap:13px;align-items:center}
+.recipe-thumbnail{display:block;width:84px;height:72px;object-fit:cover;border-radius:6px}
+.row-text{min-width:0}
+.recipe-figure{margin:0 0 18px}
+.detail-photo{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:8px}
+.photo-caption{color:var(--muted);font-size:.72rem;text-align:right;margin-top:5px}
+@media(max-width:380px){.row-open.with-photo{grid-template-columns:68px minmax(0,1fr);gap:10px}.recipe-thumbnail{width:68px;height:65px}}
 </style>
 <meta name="theme-color" content="#01389b">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -174,12 +181,30 @@ function toggleSaved(entry,control) {
     if (rowControl.dataset.save===entry.id) setSaveButton(rowControl,entry);
   }
 }
+const recipePhotos = {"れんこんのきんぴら　粒クミン":"renkon","豚バラ大根の塩煮　焼き梅":"buta-daikon","春菊のおひたし　焼きみかんのだし":"shungiku"};
+function addRecipePhoto(parent,entry,detail=false) {
+  const file=recipePhotos[entry.title];
+  if (!file) return;
+  const image=add(parent,'img',detail?'detail-photo':'recipe-thumbnail');
+  image.src='./images/'+file+'.webp';
+  image.alt=detail?entry.title+'のAI生成の調理イメージ':'';
+  image.width=1448;
+  image.height=1086;
+  image.loading=detail?'eager':'lazy';
+  image.decoding='async';
+  image.addEventListener('error',()=>image.remove(),{once:true});
+  if (detail) add(parent,'figcaption','photo-caption','AI生成の調理イメージ');
+}
+
 function recipeRow(fragment,entry) {
   const row=add(fragment,'article','row');
   const open=button(row,'row-open','',event=>openRecipe(entry,event.currentTarget));
   open.dataset.recipe=entry.id;
-  add(open,'span','row-title',entry.title);
-  entryMeta(open,entry);
+  if (recipePhotos[entry.title]) open.classList.add('with-photo');
+  addRecipePhoto(open,entry);
+  const text=add(open,'span','row-text');
+  add(text,'span','row-title',entry.title);
+  entryMeta(text,entry);
   const save=button(row,'icon-button','',event=>toggleSaved(entry,event.currentTarget));
   save.dataset.save=entry.id;
   setSaveButton(save,entry);
@@ -236,6 +261,7 @@ function showRecipe(entry) {
   const heading=add(target,'h2','',entry.title);
   heading.id='recipe-title';
   heading.tabIndex=-1;
+  if (recipePhotos[entry.title]) addRecipePhoto(add(target,'figure','recipe-figure'),entry,true);
   if (entry.taste) add(target,'p','description',entry.taste);
   if (entry.ingredients) {
     add(target,'h3','','材料');
