@@ -181,7 +181,7 @@ function toggleSaved(entry,control) {
     if (rowControl.dataset.save===entry.id) setSaveButton(rowControl,entry);
   }
 }
-const recipePhotos = {"れんこんのきんぴら　粒クミン":"renkon","豚バラ大根の塩煮　焼き梅":"buta-daikon","春菊のおひたし　焼きみかんのだし":"shungiku"};
+let recipePhotos = {"れんこんのきんぴら　粒クミン":"renkon-editorial-v2","豚バラ大根の塩煮　焼き梅":"buta-daikon-editorial-v2","ほうれん草の白和え　焦がしバター":"shiraae-editorial-v2","たらフライ　青じそタルタル":"tara-editorial-v2","かぶの塩焼き　くるみ味噌":"kabu-editorial-v2","塩つくね　生姜の甘酢":"tsukune-editorial-v2","しいたけそば　軸の焼きだし":"soba-editorial-v2","白菜の浅漬け　煎り昆布":"hakusai-editorial-v2","だし巻き卵　刻みたくあん":"dashimaki-editorial-v2","ぶりの照り焼き　黒酢仕立て":"buri-editorial-v2","春菊のおひたし　焼きみかんのだし":"shungiku-editorial-v2","里芋の唐揚げ　青のりと山椒":"satoimo-editorial-v2","焼きおにぎり　セロリ醤油":"onigiri-editorial-v2"};
 function addRecipePhoto(parent,entry,detail=false) {
   const file=recipePhotos[entry.title];
   if (!file) return;
@@ -342,6 +342,15 @@ async function loadJSON(path) {
 }
 async function start() {
   const catalog=await loadJSON('./recipes/index.json');
+  try {
+    const photos=await loadJSON('./recipes/images.json');
+    if (photos && !Array.isArray(photos) && typeof photos==='object') {
+      for (const [title,file] of Object.entries(photos)) {
+        if (typeof file==='string' && /^[a-z0-9][a-z0-9-]*$/.test(file)) recipePhotos[title]=file;
+      }
+    }
+  } catch {}
+
   const blocks=[];
   for (let offset=0;offset<catalog.days.length;offset+=8) {
     const batch=catalog.days.slice(offset,offset+8);
