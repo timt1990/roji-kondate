@@ -336,7 +336,7 @@ function prepareFilters() {
   }
 }
 async function loadJSON(path) {
-  const response=await fetch(path);
+  const response=await fetch(path,{cache:'no-cache'});
   if (!response.ok) throw new Error('HTTP '+response.status);
   return response.json();
 }

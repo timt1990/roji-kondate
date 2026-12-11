@@ -1,4 +1,4 @@
-const CACHE = 'roji-kondate-v5';
+const CACHE = 'roji-kondate-v6';
 const ASSETS = ['./','./index.html','./manifest.webmanifest','./apple-touch-icon.png','./icon-192.png','./icon-512.png','./recipes/index.json'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()));
@@ -17,7 +17,7 @@ self.addEventListener('fetch',event=>{
   event.respondWith((async()=>{
     const cache=await caches.open(CACHE);
     try {
-      const response=await fetch(r);
+      const response=await fetch(r,{cache:'no-cache'});
       if (response.ok) await cache.put(r,response.clone());
       return response;
     } catch (error) {
